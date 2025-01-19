@@ -26,19 +26,16 @@ testNOR = pygame.transform.scale(testNORImg, (100, 100))
 testAND = pygame.transform.scale(testANDImg, (100, 100))
 testOR = pygame.transform.scale(testORImg, (100, 100))
 
-def draw_screen(playerRect, notrect, nandrect, norrect, andrect, orrect):
-    SCREEN.fill((249, 153, 203))
-    
-    SCREEN.blit(testNOT, (notrect.x, notrect.y))
-    SCREEN.blit(testNAND, (nandrect.x, nandrect.y))
-    SCREEN.blit(testNOR, (norrect.x, norrect.y))
-    SCREEN.blit(testAND, (andrect.x, andrect.y))
-    SCREEN.blit(testOR, (orrect.x, orrect.y))
-    
-    SCREEN.blit(testPlayer, (playerRect.x, playerRect.y))
+# button class
+class Button:
+    def __init__(self, image, rect): # assign object properties
+        self.image = image
+        self.rect = rect
 
-    pygame.display.update()
+    def draw(self):
+        SCREEN.blit(self.image, (self.rect.x, self.rect.y))
 
+# player movement function
 def movement(player, keys):
     # up
     if keys[pygame.K_w] and player.y - SPEED > 0 :
@@ -52,11 +49,13 @@ def movement(player, keys):
     # right
     if keys[pygame.K_d] and player.x + SPEED + player.width < SCREENWIDTH:
         player.x += SPEED
-        
+
+# main loop     
 def main():
     clock = pygame.time.Clock()
     active = True
 
+    # rectangle positions
     playerRect = pygame.Rect(0, 0, 80, 80)
     NOTrect = pygame.Rect(BUTTONXPOS - 200, BUTTONYPOS - 350, 100, 100)
     NANDrect = pygame.Rect(BUTTONXPOS - 200, BUTTONYPOS - 50, 100, 100)
@@ -64,17 +63,45 @@ def main():
     ANDrect = pygame.Rect(BUTTONXPOS + 500, BUTTONYPOS - 200, 100, 100)
     ORrect = pygame.Rect(BUTTONXPOS + 500, BUTTONYPOS + 150, 100, 100)
 
+    notButton = Button(testNOT, NOTrect)
+    norButton = Button(testNOR, NORrect)
+    nandButton = Button(testNAND, NANDrect)
+    andButton = Button(testAND, ANDrect)
+    orButton = Button(testOR, ORrect)
+
     while active:
         keyPressed = pygame.key.get_pressed()
         clock.tick(FRAMES)
+
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 active = False
 
+        # player movement
         movement(playerRect, keyPressed)
-        draw_screen(playerRect, NOTrect, NANDrect, NORrect, ANDrect, ORrect)
 
+        # fill screen with colour
+        SCREEN.fill((249, 153, 203))
+
+        #draw buttons
+        notButton.draw()
+        nandButton.draw()
+        norButton.draw()
+        andButton.draw()
+        orButton.draw()
+
+        # draw player
+        SCREEN.blit(testPlayer, (playerRect.x, playerRect.y))
+
+        # collision test
+        if playerRect.colliderect(NOTrect):
+            print("collision: not")
+            
+        pygame.display.update()
+        
+    # break loop and exit program
     pygame.quit();
 
+# only occurs when file is run directly
 if __name__ == "__main__":
     main();
