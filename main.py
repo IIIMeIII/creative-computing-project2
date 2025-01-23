@@ -1,12 +1,15 @@
 import pygame
+pygame.init()
 
 SCREENWIDTH = 1500
 SCREENHEIGHT = 800
 SCREEN = pygame.display.set_mode((SCREENWIDTH, SCREENHEIGHT))
+FONT = pygame.font.Font(None, 20)
 pygame.display.set_caption("CCP2 test")
 
 SPEED = 7
 FRAMES = 60
+CLOCK = pygame.time.Clock()
 
 BUTTONXPOS = SCREENWIDTH/2
 BUTTONYPOS = SCREENHEIGHT/2
@@ -35,6 +38,16 @@ class Button:
     def draw(self):
         SCREEN.blit(self.image, (self.rect.x, self.rect.y))
 
+def textBox():
+    userInput = ""
+
+    for event in pygame.event.get():
+        if event.type == pygame.KEYDOWN:
+            userInput += event.unicode
+
+    text_surface = FONT.render(userInput, True, (0, 0, 0))
+    SCREEN.blit(text_surface, (SCREENWIDTH/2, SCREENHEIGHT/2))
+
 # player movement function
 def movement(player, keys):
     # up
@@ -52,8 +65,7 @@ def movement(player, keys):
 
 # main loop     
 def main():
-    clock = pygame.time.Clock()
-    active = True
+    running = True
 
     # rectangle positions
     playerRect = pygame.Rect(0, 0, 80, 80)
@@ -69,16 +81,17 @@ def main():
     andButton = Button(testAND, ANDrect)
     orButton = Button(testOR, ORrect)
 
-    while active:
+    while running:
         keyPressed = pygame.key.get_pressed()
-        clock.tick(FRAMES)
+        CLOCK.tick(FRAMES)
 
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                active = False
+                running = False
 
         # player movement
         movement(playerRect, keyPressed)
+        textBox()
 
         # fill screen with colour
         SCREEN.fill((249, 153, 203))
