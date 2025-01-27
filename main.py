@@ -13,6 +13,8 @@ CLOCK = pygame.time.Clock()
 BUTTONXPOS = SCREENWIDTH/2
 BUTTONYPOS = SCREENHEIGHT/2
 
+FONT = pygame.font.Font(None, 20)
+
 testNOTImg = pygame.image.load('images/test_NOT.png')
 testNANDImg = pygame.image.load('images/test_NAND.png')
 testNORImg = pygame.image.load('images/test_NOR.png')
@@ -34,6 +36,20 @@ class Button:
     def draw(self):
         SCREEN.blit(self.image, (self.rect.x, self.rect.y))
 
+class NotButton:
+    def __init__(self):
+        image = pygame.image.load('images/test_NOT.png')
+        buttonGraphics =  pygame.transform.scale(image, (100, 100))
+
+        self.image = buttonGraphics
+        self.buttonRect = pygame.Rect(BUTTONXPOS - 200, BUTTONYPOS - 350, 100, 100)
+
+    def draw(self):
+        SCREEN.blit(self.image, (self.buttonRect.x, self.buttonRect.y))
+
+    def returnRect(self):
+        return self.buttonRect
+        
 class Player:
     def __init__(self):
         image = pygame.image.load('images/test_player.png')
@@ -57,7 +73,6 @@ class Player:
         if keys[pygame.K_d] and self.playerRect.x + SPEED + self.playerRect.width < SCREENWIDTH:
             self.playerRect.x += SPEED
 
-
     def draw(self):
         SCREEN.blit(self.image, (self.playerRect.x, self.playerRect.y))
 
@@ -69,14 +84,15 @@ def main():
     running = True
 
     # rectangle positions
-    NOTrect = pygame.Rect(BUTTONXPOS - 200, BUTTONYPOS - 350, 100, 100)
+    NOTrect = pygame.Rect(BUTTONXPOS - 200, BUTTONYPOS - 200, 100, 100)
     NANDrect = pygame.Rect(BUTTONXPOS - 200, BUTTONYPOS - 50, 100, 100)
     NORrect = pygame.Rect(BUTTONXPOS - 200, BUTTONYPOS + 250, 100, 100)
     ANDrect = pygame.Rect(BUTTONXPOS + 500, BUTTONYPOS - 200, 100, 100)
     ORrect = pygame.Rect(BUTTONXPOS + 500, BUTTONYPOS + 150, 100, 100)
 
     player = Player()
-    
+    nottButton = NotButton()
+
     notButton = Button(testNOT, NOTrect)
     norButton = Button(testNOR, NORrect)
     nandButton = Button(testNAND, NANDrect)
@@ -95,9 +111,10 @@ def main():
         # fill screen with colour
         SCREEN.fill((249, 153, 203))
 
-       
         #draw buttons
         notButton.draw()
+        nottButton.draw()
+
         nandButton.draw()
         norButton.draw()
         andButton.draw()
@@ -109,6 +126,11 @@ def main():
 
         # collision test
         if player.returnRect().colliderect(NOTrect):
+            # test option screen
+            # testSurface = pygame.Surface((600, 300))
+            # testSurface.fill((0, 0, 0))
+
+            # SCREEN.blit(testSurface, (SCREENWIDTH/2 - 300, SCREENHEIGHT/2 - 150))
             print("collision: not")
             
         pygame.display.update()
