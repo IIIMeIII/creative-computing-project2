@@ -21,11 +21,17 @@ testNORImg = pygame.image.load('images/test_NOR.png')
 testANDImg = pygame.image.load('images/test_AND.png')
 testORImg = pygame.image.load('images/test_OR.png')
 
+testButton1Img = pygame.image.load('images/test_button.png')
+testButton2Img = pygame.image.load('images/test_button_2.png')
+
 testNOT = pygame.transform.scale(testNOTImg, (100, 100))
 testNAND = pygame.transform.scale(testNANDImg, (100, 100))
 testNOR = pygame.transform.scale(testNORImg, (100, 100))
 testAND = pygame.transform.scale(testANDImg, (100, 100))
 testOR = pygame.transform.scale(testORImg, (100, 100))
+
+testButton1 = pygame.transform.scale(testButton1Img, (100, 30))
+testButton2 = pygame.transform.scale(testButton2Img, (100, 30))
 
 # button class
 class Button:
@@ -46,6 +52,19 @@ class NotButton:
 
     def draw(self):
         SCREEN.blit(self.image, (self.buttonRect.x, self.buttonRect.y))
+
+    def calcOut(self, input1):
+        output = 0
+
+        if input1 == 1:
+            output = 0
+        else:
+            output = 1
+
+        print("1: ", input1)
+        print("output: ", output)
+
+        return output
 
     def returnRect(self):
         return self.buttonRect
@@ -90,6 +109,9 @@ def main():
     ANDrect = pygame.Rect(BUTTONXPOS + 500, BUTTONYPOS - 200, 100, 100)
     ORrect = pygame.Rect(BUTTONXPOS + 500, BUTTONYPOS + 150, 100, 100)
 
+    button1Rect = pygame.Rect(550, 350, 100, 30)
+    button2Rect = pygame.Rect(800, 350, 100, 30)
+
     player = Player()
     nottButton = NotButton()
 
@@ -125,13 +147,28 @@ def main():
         player.movement()
 
         # collision test
-        if player.returnRect().colliderect(NOTrect):
+        if player.returnRect().colliderect(nottButton.returnRect()):
             # test option screen
-            # testSurface = pygame.Surface((600, 300))
-            # testSurface.fill((0, 0, 0))
+            testSurface = pygame.Surface((600, 300))
+            testSurface.fill((255, 255, 255))
 
-            # SCREEN.blit(testSurface, (SCREENWIDTH/2 - 300, SCREENHEIGHT/2 - 150))
-            print("collision: not")
+            # clicked = False
+            # mousePos = pygame.mouse.get_pos()
+            # if button1Rect.collidepoint(mousePos):
+            #     if pygame.mouse.get_pressed()[0] == 1 and clicked == False:
+            #         clicked = True
+            #         print("yer")
+
+            # if button2Rect.collidepoint(mousePos):
+            #     if pygame.mouse.get_pressed()[0] == 1 and clicked == False:
+            #         clicked = True
+            #         print("yer")
+
+            SCREEN.blit(testSurface, (SCREENWIDTH/2 - 300, SCREENHEIGHT/2 - 150))
+            SCREEN.blit(testButton1, (button1Rect.x, button1Rect.y))
+            SCREEN.blit(testButton2, (button2Rect.x, button2Rect.y))
+
+            # print("collision: not")
             
         pygame.display.update()
         
