@@ -29,7 +29,7 @@ print("------------------------------------ AND --------------------------------
 def andbutton(input1, input2):
     output = 0
 
-    if input1 == 1 and input2 == 1:
+    if input1 and input2:
         output = 1
     else:
         output = 0
@@ -38,8 +38,8 @@ def andbutton(input1, input2):
     print("2: ", input2)
     print("output: ", output)
 
-userInput1 = 0
-userInput2 = 0
+userInput1 = 1
+userInput2 = 1
 andbutton(userInput1, userInput2)
 
 print("------------------------------------ OR ------------------------------------")
@@ -65,7 +65,7 @@ print("------------------------------------ NAND -------------------------------
 def nandbutton(input1, input2):
     output = 0
 
-    if input1 == 1 and input2 == 1:
+    if input1 and input2:
         output = 0
     else:
         output = 1
@@ -83,11 +83,7 @@ print("------------------------------------ NOR --------------------------------
 def norbutton(input1, input2):
     output = 0
 
-    if input1 == 1 and input2 == 1:
-        output = 0
-    elif input1 == 1 and input2 == 0:
-        output = 0
-    elif input1 == 0 and input2 == 1:
+    if input1 or input2:
         output = 0
     else:
         output = 1
@@ -97,5 +93,5 @@ def norbutton(input1, input2):
     print("output: ", output)
 
 userInput1 = 0
-userInput2 = 0
+userInput2 = 1
 norbutton(userInput1, userInput2)
