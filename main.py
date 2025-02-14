@@ -23,21 +23,19 @@ class Button:
         self.image = image
         self.rect = self.image.get_rect()
         self.rect.topleft = (x, y)
+        self.clicked = False
+
 
     def draw(self):
-        SCREEN.blit(self.image, (self.rect.x, self.rect.y))
-
-        clicked = False
         mousePos = pygame.mouse.get_pos()
         if self.rect.collidepoint(mousePos):
-            if pygame.mouse.get_pressed()[0] == 1 and clicked == False:
-                clicked = True
+            if pygame.mouse.get_pressed()[0] == 1 and self.clicked == False:
+                self.clicked = True
                 print("yer")
-
-        if self.rect.collidepoint(mousePos):
-            if pygame.mouse.get_pressed()[0] == 1 and clicked == False:
-                clicked = True
-                print("yer")
+        if pygame.mouse.get_pressed()[0] == 0:
+            self.clicked = False;
+        
+        SCREEN.blit(self.image, (self.rect.x, self.rect.y))
 
 class NotButton:
     def __init__(self):
@@ -215,7 +213,7 @@ def main():
 
     player = Player()
     yer = Button(550, 350, testButton1)
-    ner = Button(550, 350, testButton2)
+    ner = Button(750, 350, testButton2)
 
     notButton = NotButton()
     norButton = NorButton()
