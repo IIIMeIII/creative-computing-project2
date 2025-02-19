@@ -27,15 +27,19 @@ class Button:
 
 
     def draw(self):
+        action = False
         mousePos = pygame.mouse.get_pos()
+
         if self.rect.collidepoint(mousePos):
             if pygame.mouse.get_pressed()[0] == 1 and self.clicked == False:
                 self.clicked = True
-                print("yer")
+                action = True
         if pygame.mouse.get_pressed()[0] == 0:
             self.clicked = False;
         
         SCREEN.blit(self.image, (self.rect.x, self.rect.y))
+
+        return action
 
 class NotButton:
     def __init__(self):
@@ -44,6 +48,7 @@ class NotButton:
 
         self.image = buttonGraphics
         self.buttonRect = pygame.Rect(SCREENWIDTH/2 - 200, SCREENHEIGHT/2 - 350, 100, 100)
+        self.id = "not"
 
     def draw(self):
         SCREEN.blit(self.image, (self.buttonRect.x, self.buttonRect.y))
@@ -64,6 +69,9 @@ class NotButton:
     def returnRect(self):
         return self.buttonRect
     
+    def returnID(self):
+        return self.id
+    
 class AndButton:
     def __init__(self):
         image = pygame.image.load('images/test_AND.png')
@@ -71,6 +79,8 @@ class AndButton:
 
         self.image = buttonGraphics
         self.buttonRect = pygame.Rect(SCREENWIDTH/2 + 500, SCREENHEIGHT/2 - 200, 100, 100)
+        self.id = "and"
+
     def draw(self):
         SCREEN.blit(self.image, (self.buttonRect.x, self.buttonRect.y))
 
@@ -90,6 +100,9 @@ class AndButton:
 
     def returnRect(self):
         return self.buttonRect
+    
+    def returnID(self):
+        return self.id
     
 class OrButton:
     def __init__(self):
@@ -98,6 +111,7 @@ class OrButton:
 
         self.image = buttonGraphics
         self.buttonRect = pygame.Rect(SCREENWIDTH/2 + 500, SCREENHEIGHT/2 + 150, 100, 100)
+        self.id = "or"
 
     def draw(self):
         SCREEN.blit(self.image, (self.buttonRect.x, self.buttonRect.y))
@@ -118,6 +132,9 @@ class OrButton:
     def returnRect(self):
         return self.buttonRect
     
+    def returnID(self):
+        return self.id
+
 class NandButton:
     def __init__(self):
         image = pygame.image.load('images/test_NAND.png')
@@ -125,6 +142,7 @@ class NandButton:
 
         self.image = buttonGraphics
         self.buttonRect = pygame.Rect(SCREENWIDTH/2 - 200, SCREENHEIGHT/2 - 50, 100, 100)
+        self.id = "nand"
 
     def draw(self):
         SCREEN.blit(self.image, (self.buttonRect.x, self.buttonRect.y))
@@ -146,6 +164,9 @@ class NandButton:
     def returnRect(self):
         return self.buttonRect
     
+    def returnID(self):
+        return self.id
+    
 class NorButton:
     def __init__(self):
         image = pygame.image.load('images/test_NOR.png')
@@ -153,6 +174,7 @@ class NorButton:
 
         self.image = buttonGraphics
         self.buttonRect = pygame.Rect(SCREENWIDTH/2 - 200, SCREENHEIGHT/2 + 250, 100, 100)
+        self.id = "nor"
 
     def draw(self):
         SCREEN.blit(self.image, (self.buttonRect.x, self.buttonRect.y))
@@ -173,7 +195,10 @@ class NorButton:
 
     def returnRect(self):
         return self.buttonRect
-        
+    
+    def returnID(self):
+        return self.id
+    
 class Player:
     def __init__(self):
         image = pygame.image.load('images/test_player.png')
@@ -203,6 +228,19 @@ class Player:
     def returnRect(self):
         return self.playerRect
 
+def inputSurface(buttonId):
+    # test option screen
+    testSurface = pygame.Surface((600, 300))
+    testSurface.fill((255, 255, 255))
+
+    if buttonId == "and" or buttonId == "or" or buttonId == "nand" or buttonId == "nor":
+        textSurf = FONT.render("you have to choose 2 inputs", True, (0))
+    else:
+        textSurf = FONT.render("you have to choose 1 input", True, (0))
+
+    SCREEN.blit(testSurface, (SCREENWIDTH/2 - 300, SCREENHEIGHT/2 - 150))
+    SCREEN.blit(textSurf, (SCREENWIDTH/2 - 150, SCREENHEIGHT/2 - 150))
+
 # main loop     
 def main():
     running = True
@@ -220,9 +258,10 @@ def main():
     nandButton = NandButton()
     andButton = AndButton()
     orButton = OrButton()
+    
+    tempList = [notButton, norButton, nandButton, andButton, orButton]
 
     while running:
-        keyPressed = pygame.key.get_pressed()
         events = pygame.event.get()
         CLOCK.tick(FRAMES)
 
@@ -234,28 +273,35 @@ def main():
         SCREEN.fill((249, 153, 203))
 
         #draw buttons
-        notButton.draw()
-        nandButton.draw()
-        norButton.draw()
-        andButton.draw()
-        orButton.draw()
+        for button in tempList:
+            button.draw()
 
         # test class player
         player.draw()
         player.movement()
 
         numInputs = 0
-        userInput1 = ""
-        userInput2 = ""
-        # collision test
-        if player.returnRect().colliderect(notButton.returnRect()):
-            # test option screen
-            testSurface = pygame.Surface((600, 300))
-            testSurface.fill((255, 255, 255))
+        userInput1 = 0
+        userInput2 = 0
 
-            SCREEN.blit(testSurface, (SCREENWIDTH/2 - 300, SCREENHEIGHT/2 - 150))
-            yer.draw()
-            ner.draw()
+        # collision test
+        for button in tempList:
+            if player.returnRect().colliderect(button.returnRect()):
+                if button.returnID() == "and" or button.returnID() == "or" or button.returnID() == "nand" or button.returnID() == "nor":
+                    maxInput = 2
+                else:
+                    maxInput = 1
+
+                inputSurface(button.returnID())
+
+                if yer.draw():
+                    print("yer")
+                    numInputs += 1
+                if ner.draw():
+                    print("ner")
+
+                print(maxInput)
+                
         pygame.display.update()
         
     # break loop and exit program
