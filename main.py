@@ -237,17 +237,14 @@ def inputSurface(buttonId):
         textSurf = FONT.render("you have to choose 2 inputs", True, (0))
     else:
         textSurf = FONT.render("you have to choose 1 input", True, (0))
-
+    
     SCREEN.blit(testSurface, (SCREENWIDTH/2 - 300, SCREENHEIGHT/2 - 150))
     SCREEN.blit(textSurf, (SCREENWIDTH/2 - 150, SCREENHEIGHT/2 - 150))
 
 # main loop     
 def main():
     running = True
-
-    # rectangle positions
-    button1Rect = pygame.Rect(550, 350, 100, 30)
-    button2Rect = pygame.Rect(800, 350, 100, 30)
+    numInputs = 0 
 
     player = Player()
     yer = Button(550, 350, testButton1)
@@ -280,10 +277,6 @@ def main():
         player.draw()
         player.movement()
 
-        numInputs = 0
-        userInput1 = 0
-        userInput2 = 0
-
         # collision test
         for button in tempList:
             if player.returnRect().colliderect(button.returnRect()):
@@ -292,16 +285,24 @@ def main():
                 else:
                     maxInput = 1
 
-                inputSurface(button.returnID())
+                if (button.returnID() == "and" or button.returnID() == "or" or button.returnID() == "nand" or button.returnID() == "nor") and numInputs != maxInput:
+                    inputSurface(button.returnID())
+                    if yer.draw():
+                        print("yer")
+                        numInputs += 1
+                        print(numInputs)
+                    if ner.draw():
+                        print("ner")
 
-                if yer.draw():
-                    print("yer")
-                    numInputs += 1
-                if ner.draw():
-                    print("ner")
-
-                print(maxInput)
-                
+                elif button.returnID() == "not" and numInputs != maxInput:
+                    inputSurface(button.returnID())
+                    if yer.draw():
+                        print("yer")
+                        numInputs += 1
+                        print(numInputs)
+                    if ner.draw():
+                        print("ner")
+        
         pygame.display.update()
         
     # break loop and exit program
