@@ -25,8 +25,10 @@ class Button:
         self.rect.topleft = (x, y)
         self.clicked = False
 
-
     def draw(self):
+        SCREEN.blit(self.image, (self.rect.x, self.rect.y))
+    
+    def getAction(self):
         action = False
         mousePos = pygame.mouse.get_pos()
 
@@ -36,123 +38,95 @@ class Button:
                 action = True
         if pygame.mouse.get_pressed()[0] == 0:
             self.clicked = False;
-        
-        SCREEN.blit(self.image, (self.rect.x, self.rect.y))
 
         return action
 
-class NotButton:
-    def __init__(self):
+class LogicButton:
+    def __init__(self, x_pos, y_pos):
+        self.x_pos = x_pos
+        self.y_pos = y_pos
+        self.buttonRect = pygame.Rect(self.x_pos, self.y_pos, 100, 100)
+        self.maxInput = 2
+        self.numInputs = 0
+
+    def draw(self):
+        SCREEN.blit(self.image, (self.buttonRect.x, self.buttonRect.y))
+
+    def returnRect(self):
+        return self.buttonRect
+
+    def returnID(self):
+        return self.id
+        
+
+class NotButton(LogicButton):
+    def __init__(self, x_pos, y_pos):
+        super().__init__(x_pos, y_pos)
         image = pygame.image.load('images/test_NOT.png')
         buttonGraphics =  pygame.transform.scale(image, (100, 100))
-
         self.image = buttonGraphics
-        self.buttonRect = pygame.Rect(SCREENWIDTH/2 - 200, SCREENHEIGHT/2 - 350, 100, 100)
         self.id = "not"
-
-    def draw(self):
-        SCREEN.blit(self.image, (self.buttonRect.x, self.buttonRect.y))
+        self.maxInput = 1
 
     def calcOut(self, input1):
-        output = 0
-
-        if input1 == 1:
-            output = 0
-        else:
-            output = 1
+        output = not input1
 
         print("1: ", input1)
         print("output: ", output)
 
         return output
-
-    def returnRect(self):
-        return self.buttonRect
     
-    def returnID(self):
-        return self.id
-    
-class AndButton:
-    def __init__(self):
+class AndButton(LogicButton):
+    def __init__(self, x_pos, y_pos):
+        super().__init__(x_pos, y_pos)
         image = pygame.image.load('images/test_AND.png')
         buttonGraphics =  pygame.transform.scale(image, (100, 100))
-
         self.image = buttonGraphics
-        self.buttonRect = pygame.Rect(SCREENWIDTH/2 + 500, SCREENHEIGHT/2 - 200, 100, 100)
         self.id = "and"
 
-    def draw(self):
-        SCREEN.blit(self.image, (self.buttonRect.x, self.buttonRect.y))
-
     def calcOut(self, input1, input2):
         output = 0
 
         if input1 == 1 and input2 == 1:
             output = 1
-        else:
-            output = 0
 
         print("1: ", input1)
         print("2: ", input2)
         print("output: ", output)
 
         return output
-
-    def returnRect(self):
-        return self.buttonRect
     
-    def returnID(self):
-        return self.id
-    
-class OrButton:
-    def __init__(self):
+class OrButton(LogicButton):
+    def __init__(self, x_pos, y_pos):
+        super().__init__(x_pos, y_pos)
         image = pygame.image.load('images/test_OR.png')
         buttonGraphics =  pygame.transform.scale(image, (100, 100))
-
         self.image = buttonGraphics
-        self.buttonRect = pygame.Rect(SCREENWIDTH/2 + 500, SCREENHEIGHT/2 + 150, 100, 100)
         self.id = "or"
 
-    def draw(self):
-        SCREEN.blit(self.image, (self.buttonRect.x, self.buttonRect.y))
-
     def calcOut(self, input1, input2):
         output = 0
 
         if input1 or input2:
             output = 1
-        else:
-            output = 0
 
         print("1: ", input1)
         print("2: ", input2)
 
         return output
 
-    def returnRect(self):
-        return self.buttonRect
-    
-    def returnID(self):
-        return self.id
-
-class NandButton:
-    def __init__(self):
+class NandButton(LogicButton):
+    def __init__(self, x_pos, y_pos):
+        super().__init__(x_pos, y_pos)
         image = pygame.image.load('images/test_NAND.png')
         buttonGraphics =  pygame.transform.scale(image, (100, 100))
-
         self.image = buttonGraphics
-        self.buttonRect = pygame.Rect(SCREENWIDTH/2 - 200, SCREENHEIGHT/2 - 50, 100, 100)
         self.id = "nand"
 
-    def draw(self):
-        SCREEN.blit(self.image, (self.buttonRect.x, self.buttonRect.y))
-
     def calcOut(self, input1, input2):
         output = 0
 
-        if input1 == 1 and input2 == 1:
-            output = 0
-        else:
+        if not (input1 == 1 and input2 == 1):
             output = 1
 
         print("1: ", input1)
@@ -160,31 +134,19 @@ class NandButton:
         print("output: ", output)
 
         return output
-
-    def returnRect(self):
-        return self.buttonRect
     
-    def returnID(self):
-        return self.id
-    
-class NorButton:
-    def __init__(self):
+class NorButton(LogicButton):
+    def __init__(self, x_pos, y_pos):
+        super().__init__(x_pos, y_pos)
         image = pygame.image.load('images/test_NOR.png')
         buttonGraphics =  pygame.transform.scale(image, (100, 100))
-
         self.image = buttonGraphics
-        self.buttonRect = pygame.Rect(SCREENWIDTH/2 - 200, SCREENHEIGHT/2 + 250, 100, 100)
         self.id = "nor"
-
-    def draw(self):
-        SCREEN.blit(self.image, (self.buttonRect.x, self.buttonRect.y))
 
     def calcOut(self, input1, input2):
         output = 0
 
-        if input1 or input2:
-            output = 0
-        else:
+        if not (input1 or input2):
             output = 1
 
         print("1: ", input1)
@@ -192,12 +154,6 @@ class NorButton:
         print("output: ", output)
 
         return output
-
-    def returnRect(self):
-        return self.buttonRect
-    
-    def returnID(self):
-        return self.id
     
 class Player:
     def __init__(self):
@@ -250,11 +206,11 @@ def main():
     yer = Button(550, 350, testButton1)
     ner = Button(750, 350, testButton2)
 
-    notButton = NotButton()
-    norButton = NorButton()
-    nandButton = NandButton()
-    andButton = AndButton()
-    orButton = OrButton()
+    notButton = NotButton(SCREENWIDTH/2 - 200, SCREENHEIGHT/2 - 350)
+    norButton = NorButton(SCREENWIDTH/2 - 200, SCREENHEIGHT/2 + 250)
+    nandButton = NandButton(SCREENWIDTH/2 - 200, SCREENHEIGHT/2 - 50)
+    andButton = AndButton(SCREENWIDTH/2 + 500, SCREENHEIGHT/2 - 200)
+    orButton = OrButton(SCREENWIDTH/2 + 500, SCREENHEIGHT/2 + 150)
     
     tempList = [notButton, norButton, nandButton, andButton, orButton]
 
@@ -279,29 +235,21 @@ def main():
 
         # collision test
         for button in tempList:
-            if player.returnRect().colliderect(button.returnRect()):
-                if button.returnID() == "and" or button.returnID() == "or" or button.returnID() == "nand" or button.returnID() == "nor":
-                    maxInput = 2
-                else:
-                    maxInput = 1
+            if not (player.returnRect().colliderect(button.returnRect())):
+                button.numInputs = 0
+                continue
 
-                if (button.returnID() == "and" or button.returnID() == "or" or button.returnID() == "nand" or button.returnID() == "nor") and numInputs != maxInput:
-                    inputSurface(button.returnID())
-                    if yer.draw():
-                        print("yer")
-                        numInputs += 1
-                        print(numInputs)
-                    if ner.draw():
-                        print("ner")
-
-                elif button.returnID() == "not" and numInputs != maxInput:
-                    inputSurface(button.returnID())
-                    if yer.draw():
-                        print("yer")
-                        numInputs += 1
-                        print(numInputs)
-                    if ner.draw():
-                        print("ner")
+            if button.numInputs != button.maxInput:
+                inputSurface(button.returnID())
+                yer.draw()
+                ner.draw()
+                if yer.getAction():
+                    print("yer")
+                    button.numInputs += 1
+                    print(button.numInputs)
+                if ner.getAction():
+                    print("ner")
+                break
         
         pygame.display.update()
         
