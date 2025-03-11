@@ -51,14 +51,7 @@ class LogicButton:
 
     def draw(self):
         SCREEN.blit(self.image, (self.buttonRect.x, self.buttonRect.y))
-
-    def returnRect(self):
-        return self.buttonRect
-
-    def returnID(self):
-        return self.id
         
-
 class NotButton(LogicButton):
     def __init__(self, x_pos, y_pos):
         super().__init__(x_pos, y_pos)
@@ -68,7 +61,7 @@ class NotButton(LogicButton):
         self.id = "not"
         self.maxInput = 1
 
-    def calcOut(self, input1):
+    def calcOut(self, input1, input2 = None):
         output = not input1
 
         print("1: ", input1)
@@ -162,6 +155,7 @@ class Player:
 
         self.image = playerGraphics
         self.playerRect = pygame.Rect(0, 0, 80, 80)
+        self.input = [None, None]
 
     def movement(self):
         keys = pygame.key.get_pressed()
@@ -181,15 +175,12 @@ class Player:
     def draw(self):
         SCREEN.blit(self.image, (self.playerRect.x, self.playerRect.y))
 
-    def returnRect(self):
-        return self.playerRect
-
-def inputSurface(buttonId):
+def inputSurface(button):
     # test option screen
     testSurface = pygame.Surface((600, 300))
     testSurface.fill((255, 255, 255))
 
-    if buttonId == "and" or buttonId == "or" or buttonId == "nand" or buttonId == "nor":
+    if button.id == "and" or button.id == "or" or button.id == "nand" or button.id == "nor":
         textSurf = FONT.render("you have to choose 2 inputs", True, (0))
     else:
         textSurf = FONT.render("you have to choose 1 input", True, (0))
@@ -200,7 +191,7 @@ def inputSurface(buttonId):
 # main loop     
 def main():
     running = True
-    numInputs = 0 
+    
 
     player = Player()
     yer = Button(550, 350, testButton1)
@@ -235,22 +226,28 @@ def main():
 
         # collision test
         for button in tempList:
-            if not (player.returnRect().colliderect(button.returnRect())):
+            if not (player.playerRect.colliderect(button.buttonRect)):
                 button.numInputs = 0
                 continue
 
             if button.numInputs != button.maxInput:
-                inputSurface(button.returnID())
+                inputSurface(button)
                 yer.draw()
                 ner.draw()
+
                 if yer.getAction():
-                    print("yer")
                     button.numInputs += 1
-                    print(button.numInputs)
+                    player.input[button.numInputs - 1] = 0
+                    print("input: ", player.input)
                 if ner.getAction():
-                    print("ner")
-                break
+                    button.numInputs += 1
+                    player.input[button.numInputs - 1] = 1
+                    print("input: ", player.input)
         
+            if button.numInputs == button.maxInput: #need other flag to prevent from running multiple times
+                button.calcOut(player.input[0], player.input[1])
+                button.numInputs = 0
+                
         pygame.display.update()
         
     # break loop and exit program
