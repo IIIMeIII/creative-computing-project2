@@ -9,7 +9,7 @@ class Button:
         rect (object): stores the rectangular coordinates of the image
         clicked (boolean): flag used to evaluate if the button has been pressed
     """
-    def __init__(self, x_pos, y_pos, image):
+    def __init__(self, x_pos, y_pos, buttonID):
         """
         Button class constructor
 
@@ -18,8 +18,13 @@ class Button:
             y_pos (int): y position of the button rect
             image (file): image used for the graphics of the button
         """
-        self.image = image
-        self.rect = self.image.get_rect()
+        if buttonID == 0: 
+            self.image = pygame.image.load('images/test_button.png')
+        elif buttonID == 1:
+            self.image = pygame.image.load('images/test_button_2.png')
+        
+        self.image = pygame.transform.scale(self.image, (100, 30))
+        self.rect = self.image.get_rect()  
         self.rect.topleft = (x_pos, y_pos)
         self.clicked = False
 
@@ -41,8 +46,7 @@ class Button:
         from running more than once
 
         Returns:
-            action: A boolean that can be used to trigger certain events when
-                    the button is pressed
+            boolean: used to trigger certain events whe the button is pressed
         """
         action = False
         mousePos = pygame.mouse.get_pos()

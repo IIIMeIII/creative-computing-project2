@@ -1,7 +1,7 @@
 import pygame
-import logicbutton
+from LogicButton import LogicButton
 
-class NandButton(logicbutton.LogicButton):
+class NandButton(LogicButton):
     def __init__(self, x_pos, y_pos):
         super().__init__(x_pos, y_pos)
         image = pygame.image.load('images/test_NAND.png')

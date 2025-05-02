@@ -1,7 +1,7 @@
 import pygame
-import logicbutton
+from LogicButton import LogicButton
 
-class NotButton(logicbutton.LogicButton):
+class NotButton(LogicButton):
     def __init__(self, xPos, yPos):
         super().__init__(xPos, yPos)
         image = pygame.image.load('images/test_NOT.png')

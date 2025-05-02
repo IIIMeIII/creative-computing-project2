@@ -1,7 +1,7 @@
 import pygame
-import logicbutton
+from LogicButton import LogicButton
 
-class AndButton(logicbutton.LogicButton):
+class AndButton(LogicButton):
     """
     Child class of the LogicButton Class
 

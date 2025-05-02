@@ -1,7 +1,7 @@
 import pygame
-import logicbutton
+from LogicButton import LogicButton
 
-class OrButton(logicbutton.LogicButton):
+class OrButton(LogicButton):
     def __init__(self, x_pos, y_pos):
         super().__init__(x_pos, y_pos)
         image = pygame.image.load('images/test_OR.png')
