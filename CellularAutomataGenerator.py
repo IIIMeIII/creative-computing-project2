@@ -118,7 +118,7 @@ class CellularAutomataGenerator:
                     colour = (0, 0 , 0)
                 pygame.draw.rect(surface, colour, 
                                 (col * tileSize, row * tileSize, tileSize, tileSize))
-                
+              
     def collisionDetection(self, xPos, yPos):
         # ef is_walkable(self, x, y):
         # grid_x = x // TILE_SIZE

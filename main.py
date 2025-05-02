@@ -18,7 +18,7 @@ SCREENHEIGHT = BASEHEIGHT * TILESIZE
 SCREEN = pygame.display.set_mode((SCREENWIDTH, SCREENHEIGHT))
 
 FONT = pygame.font.Font(None, 32)
-BGCOLOUR = (249, 153, 203)
+BGCOLOUR = (255, 255, 255)
 pygame.display.set_caption("CCP2 test")
 
 FRAMES = 60
@@ -48,7 +48,15 @@ def inputSurface(logicButton, button0, button1):
         input1 = True
 
     return input0, input1
-    
+
+def findPlayerStartPos(cellularMap):
+    playerStartPos = [cellularGrid.shape[0] / 2, cellularGrid.shape[1] / 2]
+    for row in range(cellularGrid.shape[0]):
+        for col in range(cellularGrid.shape[1]):
+            
+
+    return playerStartPos
+
 # main loop     
 def main():
     running = True
@@ -56,8 +64,8 @@ def main():
     #     for col in range(cellularGrid.shape[1]):
     #         if cellularGrid[row, col] == 1 and playerPos[0][1] == cellularGrid[row, col]:
     #             print("yes")
-
-    player = Player(randint(0, BASEWIDTH), randint(0, BASEHEIGHT)) 
+    playerPos = findPlayerStartPos(cellularGrid)
+    player = Player(playerPos[0], playerPos[1]) 
     yer = Button(550, 350, 0)
     ner = Button(750, 350, 1)
 
