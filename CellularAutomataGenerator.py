@@ -35,7 +35,7 @@ class CellularAutomataGenerator:
         self.iterations = iterations
 
         np.set_printoptions(threshold=sys.maxsize)
-    def genNoiseGrid(self):
+    def genNoiseArray(self):
         """
         populates a 2D array with 1s if entered density is less than 
         randomly generated number create a noise map. returns the array
@@ -110,20 +110,15 @@ class CellularAutomataGenerator:
             surface (window): initialised display window
             tileSize (int): width and height of tiles
         """
+        self.tiles = []
         for row in range(noiseGrid.shape[0]):
+            rowTiles = []
             for col in range(noiseGrid.shape[1]):
+                tileRect = pygame.Rect(col * tileSize, row * tileSize, tileSize, tileSize)
+                rowTiles.append(tileRect)
                 if noiseGrid[row, col] == 0:
                     colour = (255, 255, 255)
                 else:
                     colour = (0, 0 , 0)
-                pygame.draw.rect(surface, colour, 
-                                (col * tileSize, row * tileSize, tileSize, tileSize))
-              
-    def collisionDetection(self, xPos, yPos):
-        # ef is_walkable(self, x, y):
-        # grid_x = x // TILE_SIZE
-        # grid_y = y // TILE_SIZE
-        # if 0 <= grid_x < self.width and 0 <= grid_y < self.height:
-        #     return self.data[grid_y][grid_x] == 0
-        # return False  # Out of bounds = not walkable
-        pass
+                pygame.draw.rect(surface, colour, tileRect)
+            self.tiles.append(rowTiles)

@@ -5,32 +5,42 @@ class Player:
         image = pygame.image.load('images/test_player.png')
         playerGraphics = pygame.transform.scale(image, (50, 50))
 
-# new_x = self.x + dx
-#         new_y = self.y + dy
-#         if self.map.is_walkable(new_x, new_y):
-#             self.x = new_x
-#             self.y = new_y
         self.image = playerGraphics
         self.xPos = xPos
         self.yPos = yPos
-        self.playerRect = pygame.Rect(self.xPos, self.yPos, playerGraphics.get_width() / 10, playerGraphics.get_height() / 10)
+        self.playerRect = pygame.Rect(self.xPos, self.yPos, playerGraphics.get_width() / 10 + 10, playerGraphics.get_height() / 10 + 10)
         self.input = [None, None]
-        self.speed = 10
+        self.speed = 5
 
-    def movement(self, maxWidth, maxHeight):
+    def movement(self, maxWidth, maxHeight, tileArray, mapArray):
         keys = pygame.key.get_pressed()
         # up
-        if keys[pygame.K_w] and self.playerRect.y - self.speed > 0 :
+        if keys[pygame.K_w] and self.canPlayerMove(0, -self.speed, maxWidth, maxHeight, tileArray, mapArray):
             self.playerRect.y -= self.speed
         # left
-        if keys[pygame.K_a] and self.playerRect.x - self.speed > 0:
+        if keys[pygame.K_a] and self.canPlayerMove(-self.speed, 0, maxWidth, maxHeight, tileArray, mapArray):
             self.playerRect.x -= self.speed
         # down
-        if keys[pygame.K_s] and self.playerRect.y + self.speed  + self.image.get_height() < maxWidth:
+        if keys[pygame.K_s] and self.canPlayerMove(0, self.speed, maxWidth, maxHeight, tileArray, mapArray):
             self.playerRect.y += self.speed
         # right
-        if keys[pygame.K_d] and self.playerRect.x + self.speed + self.image.get_width() < maxHeight:
+        if keys[pygame.K_d] and self.canPlayerMove(self.speed, 0, maxWidth, maxHeight, tileArray, mapArray):
             self.playerRect.x += self.speed
 
+    def canPlayerMove(self, newX, newY, maxWidth, maxHeight, tileArray, mapArray):
+        newRect = self.playerRect.move(newX, newY)
+        # check if player is within map bounds
+        if (newRect.x <= 0 or newRect.x >= maxWidth) or (newRect.y <= 0 or newRect.y >= maxHeight):
+            return False
+        
+        for row in range(mapArray.shape[0]):
+            for col in range(mapArray.shape[1]):
+                if mapArray[row, col] == 1:  # It's a wall
+                    if newRect.colliderect(tileArray[row][col]):
+                        return False  # Blocked by a wall
+                    
+        print("newRect:", newRect, "| window bounds:", maxWidth, maxHeight)
+        return True  # No wall collision
+    
     def draw(self, screen):
         screen.blit(self.image, (self.playerRect.x, self.playerRect.y))

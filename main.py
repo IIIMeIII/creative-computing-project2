@@ -6,7 +6,7 @@ from NandButton import NandButton
 from OrButton import OrButton
 from NorButton import NorButton
 from NotButton import NotButton
-from random import randint
+import random
 from CellularAutomataGenerator import CellularAutomataGenerator as cag
 pygame.init()
 
@@ -25,8 +25,8 @@ FRAMES = 60
 CLOCK = pygame.time.Clock()
 
 cellularAutomaton = cag(BASEWIDTH, BASEHEIGHT, 60, 10)
-noiseGrid = cellularAutomaton.genNoiseGrid()
-cellularGrid = cellularAutomaton.applyCellularAutomata(noiseGrid)
+noiseMap = cellularAutomaton.genNoiseArray()
+cellularMap = cellularAutomaton.applyCellularAutomata(noiseMap)
 
 def inputSurface(logicButton, button0, button1):
     # test option screen
@@ -49,25 +49,40 @@ def inputSurface(logicButton, button0, button1):
 
     return input0, input1
 
-def findPlayerStartPos(cellularMap):
-    playerStartPos = [cellularGrid.shape[0] / 2, cellularGrid.shape[1] / 2]
-    for row in range(cellularGrid.shape[0]):
-        for col in range(cellularGrid.shape[1]):
-            
+def isSafe(cellularArray, row, col):
+     for dy in [-1, 0, 1]: 
+        for dx in [-1, 0, 1]: 
+            # calculate neighbour coordinates
+            nx = col + dx
+            ny = row + dy 
+            if 0 <= ny < cellularArray.shape[0] and 0 <= nx < cellularArray.shape[1]:
+                if cellularArray[ny, nx] == 1:
+                    return False
+        return True
+     
+def findPlayerStartPos(cellularArray):
+    validPositions = []
+    for row in range(cellularArray.shape[1]): # y: rows
+        for col in range(cellularArray.shape[0]): # x: columns
+            if cellularArray[col, row] == 0:
+                validPositions.append((col, row))
 
-    return playerStartPos
+    if not validPositions:
+        print("naur valid spots")
+    return random.choice(validPositions)
+
+playerPos = findPlayerStartPos(cellularMap)
+print("player start pos:", playerPos)
 
 # main loop     
 def main():
     running = True
-    # for row in range(cellularGrid.shape[0]):
-    #     for col in range(cellularGrid.shape[1]):
-    #         if cellularGrid[row, col] == 1 and playerPos[0][1] == cellularGrid[row, col]:
-    #             print("yes")
-    playerPos = findPlayerStartPos(cellularGrid)
-    player = Player(playerPos[0], playerPos[1]) 
+    
+    player = Player(playerPos[0] * TILESIZE, playerPos[1] * TILESIZE)
     yer = Button(550, 350, 0)
     ner = Button(750, 350, 1)
+
+    # canMove = canPlayerMove(cellularMap)
 
     notButton = NotButton(SCREENWIDTH/2 - 200, SCREENHEIGHT/2 - 350)
     norButton = NorButton(SCREENWIDTH/2 - 200, SCREENHEIGHT/2 + 250)
@@ -87,13 +102,14 @@ def main():
 
         # fill screen with colour
         SCREEN.fill(BGCOLOUR)
-        cellularAutomaton.drawGrid(SCREEN, cellularGrid, TILESIZE)
+        cellularAutomaton.drawGrid(SCREEN, cellularMap, TILESIZE)
         #draw buttons
         for buttons in tempList:
             buttons.draw(SCREEN)
         # test class player
         player.draw(SCREEN)
-        player.movement(SCREENHEIGHT, SCREENWIDTH)
+        
+        player.movement(SCREENWIDTH, SCREENHEIGHT, cellularAutomaton.tiles, cellularMap)
 
         # collision test
         for buttons in tempList:
