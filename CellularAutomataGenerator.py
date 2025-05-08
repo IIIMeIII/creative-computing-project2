@@ -52,11 +52,11 @@ class CellularAutomataGenerator:
                 if randomNum < self.density:
                     noiseGrid[row, col] = 1
 
-        print("----------------------------- NOISE GRID -------------------------------")
-        print(noiseGrid)
-        print("------------------------------------------------------------------------")
-        print("walls at start:", np.sum(noiseGrid))
-        print("density:", self.density)
+        # print("----------------------------- NOISE GRID -------------------------------")
+        # print(noiseGrid)
+        # print("------------------------------------------------------------------------")
+        # print("walls at start:", np.sum(noiseGrid))
+        # print("density:", self.density)
         return noiseGrid
     
     def applyCellularAutomata(self, inGrid):
@@ -96,9 +96,9 @@ class CellularAutomataGenerator:
                     else:
                         tempGrid[row, col] = 0 # floor
             outputGrid = tempGrid
-        print("----------------------------- CA GRID -------------------------------")
-        print(outputGrid)
-        print("---------------------------------------------------------------------")
+        # print("----------------------------- CA GRID -------------------------------")
+        # print(outputGrid)
+        # print("---------------------------------------------------------------------")
         return outputGrid
     
     def drawGrid(self, surface, noiseGrid, tileSize):

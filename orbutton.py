@@ -1,12 +1,13 @@
 import pygame
-from LogicButton import LogicButton
+from logicButton import LogicButton
 
 class OrButton(LogicButton):
     def __init__(self, x_pos, y_pos):
         super().__init__(x_pos, y_pos)
-        image = pygame.image.load('images/test_OR.png')
-        buttonGraphics =  pygame.transform.scale(image, (100, 100))
+        buttonGraphics =  pygame.image.load('images/or_button.png')
         self.image = buttonGraphics
+        self.buttonRect = pygame.Rect(self.xPos, self.yPos, 
+                                      buttonGraphics.get_width(), buttonGraphics.get_height())
         self.id = "or"
 
     def calcOut(self, input1, input2):

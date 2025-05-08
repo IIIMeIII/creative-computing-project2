@@ -19,11 +19,10 @@ class Button:
             image (file): image used for the graphics of the button
         """
         if buttonID == 0: 
-            self.image = pygame.image.load('images/test_button.png')
+            self.image = pygame.image.load('images/button_0.png')
         elif buttonID == 1:
-            self.image = pygame.image.load('images/test_button_2.png')
+            self.image = pygame.image.load('images/button_1.png')
         
-        self.image = pygame.transform.scale(self.image, (100, 30))
         self.rect = self.image.get_rect()  
         self.rect.topleft = (x_pos, y_pos)
         self.clicked = False

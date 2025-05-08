@@ -2,13 +2,12 @@ import pygame
 
 class Player:
     def __init__(self, xPos, yPos):
-        image = pygame.image.load('images/test_player.png')
-        playerGraphics = pygame.transform.scale(image, (50, 50))
+        playerGraphics = pygame.image.load('images/player_sprite.png')
 
         self.image = playerGraphics
         self.xPos = xPos
         self.yPos = yPos
-        self.playerRect = pygame.Rect(self.xPos, self.yPos, playerGraphics.get_width() / 10 + 10, playerGraphics.get_height() / 10 + 10)
+        self.playerRect = pygame.Rect(self.xPos, self.yPos, playerGraphics.get_width(), playerGraphics.get_height())
         self.input = [None, None]
         self.speed = 5
 

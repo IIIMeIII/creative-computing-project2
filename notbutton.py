@@ -1,12 +1,13 @@
 import pygame
-from LogicButton import LogicButton
+from logicButton import LogicButton
 
 class NotButton(LogicButton):
     def __init__(self, xPos, yPos):
         super().__init__(xPos, yPos)
-        image = pygame.image.load('images/test_NOT.png')
-        buttonGraphics =  pygame.transform.scale(image, (100, 100))
+        buttonGraphics =  pygame.image.load('images/not_button.png')
         self.image = buttonGraphics
+        self.buttonRect = pygame.Rect(self.xPos, self.yPos, 
+                                      buttonGraphics.get_width(), buttonGraphics.get_height())
         self.id = "not"
         self.maxInput = 1
 

@@ -21,7 +21,6 @@ class LogicButton:
         """
         self.xPos = xPos
         self.yPos = yPos
-        self.buttonRect = pygame.Rect(self.xPos, self.yPos, 100, 100)
         self.maxInput = 2
         self.numInputs = 0
 

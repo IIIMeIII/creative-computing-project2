@@ -1,15 +1,15 @@
 import pygame
-from Button import Button
-from Player import Player
-from AndButton import AndButton
-from NandButton import NandButton
-from OrButton import OrButton
-from NorButton import NorButton
-from NotButton import NotButton
 import random
-from CellularAutomataGenerator import CellularAutomataGenerator as cag
+from collections import deque
+from button import Button
+from player import Player
+from andButton import AndButton
+from nandButton import NandButton
+from orButton import OrButton
+from norButton import NorButton
+from notButton import NotButton
+from cellularAutomataGenerator import CellularAutomataGenerator as cag
 pygame.init()
-
 BASEWIDTH = 256
 BASEHEIGHT = 133
 TILESIZE = 6
@@ -24,11 +24,13 @@ pygame.display.set_caption("CCP2 test")
 FRAMES = 60
 CLOCK = pygame.time.Clock()
 
-cellularAutomaton = cag(BASEWIDTH, BASEHEIGHT, 60, 10)
+cellularAutomaton = cag(BASEWIDTH, BASEHEIGHT, 60, 13)
 noiseMap = cellularAutomaton.genNoiseArray()
 cellularMap = cellularAutomaton.applyCellularAutomata(noiseMap)
 
-def inputSurface(logicButton, button0, button1):
+def inputSurface(logicButton):
+    button0 = Button(550, 350, 0)
+    button1 = Button(750, 350, 1)
     # test option screen
     input0 = False
     input1 = False
@@ -49,48 +51,56 @@ def inputSurface(logicButton, button0, button1):
 
     return input0, input1
 
-def isSafe(cellularArray, row, col):
-     for dy in [-1, 0, 1]: 
+def isSafeSpawn(cellularArray, row, col):
+    for dy in [-1, 0, 1]: 
         for dx in [-1, 0, 1]: 
+            if dx == 0 and dy == 0:
+                continue # skip center cell
             # calculate neighbour coordinates
             nx = col + dx
             ny = row + dy 
+            # check if neighbour is in bounds
             if 0 <= ny < cellularArray.shape[0] and 0 <= nx < cellularArray.shape[1]:
+                # if surrounding neighbours are walls, area is not a safe place to spawn
+                # the player
                 if cellularArray[ny, nx] == 1:
                     return False
-        return True
+    return True
      
-def findPlayerStartPos(cellularArray):
+def playerStartPositions(cellularArray):
     validPositions = []
-    for row in range(cellularArray.shape[1]): # y: rows
-        for col in range(cellularArray.shape[0]): # x: columns
-            if cellularArray[col, row] == 0:
+    for row in range(cellularArray.shape[0]): # y: rows
+        for col in range(cellularArray.shape[1]): # x: columns
+            if cellularArray[row, col] == 0 and isSafeSpawn(cellularArray, row, col):
                 validPositions.append((col, row))
 
     if not validPositions:
         print("naur valid spots")
-    return random.choice(validPositions)
+    return validPositions
 
-playerPos = findPlayerStartPos(cellularMap)
-print("player start pos:", playerPos)
+def findButtonPos(validSpots, numButtons):
+    availableSpots = min(numButtons, len(validSpots))
+    return random.sample(validSpots, availableSpots)
+
+allButtonTypes = [NotButton, NorButton, NandButton, AndButton, OrButton]
+allButtons = []
+
+allPlayerPositions = playerStartPositions(cellularMap)
+allButtonPositions = findButtonPos(allPlayerPositions, 5)
+playerPos = random.choice(allPlayerPositions)
+# print("Got player position:", playerPos)
+print("button positions:", allButtonPositions)
+
+for col, row in allButtonPositions:
+    buttonType = random.choice(allButtonTypes)
+    button = buttonType(col * TILESIZE, row * TILESIZE)
+    allButtons.append(button)
 
 # main loop     
 def main():
     running = True
     
     player = Player(playerPos[0] * TILESIZE, playerPos[1] * TILESIZE)
-    yer = Button(550, 350, 0)
-    ner = Button(750, 350, 1)
-
-    # canMove = canPlayerMove(cellularMap)
-
-    notButton = NotButton(SCREENWIDTH/2 - 200, SCREENHEIGHT/2 - 350)
-    norButton = NorButton(SCREENWIDTH/2 - 200, SCREENHEIGHT/2 + 250)
-    nandButton = NandButton(SCREENWIDTH/2 - 200, SCREENHEIGHT/2 - 50)
-    andButton = AndButton(SCREENWIDTH/2 + 500, SCREENHEIGHT/2 - 200)
-    orButton = OrButton(SCREENWIDTH/2 + 500, SCREENHEIGHT/2 + 150)
-
-    tempList = [notButton, norButton, nandButton, andButton, orButton]
 
     while running:
         events = pygame.event.get()
@@ -103,8 +113,9 @@ def main():
         # fill screen with colour
         SCREEN.fill(BGCOLOUR)
         cellularAutomaton.drawGrid(SCREEN, cellularMap, TILESIZE)
+        
         #draw buttons
-        for buttons in tempList:
+        for buttons in allButtons:
             buttons.draw(SCREEN)
         # test class player
         player.draw(SCREEN)
@@ -112,13 +123,12 @@ def main():
         player.movement(SCREENWIDTH, SCREENHEIGHT, cellularAutomaton.tiles, cellularMap)
 
         # collision test
-        for buttons in tempList:
+        for buttons in allButtons:
             if not (player.playerRect.colliderect(buttons.buttonRect)):
                 buttons.numInputs = 0
                 continue
-
             if buttons.numInputs != buttons.maxInput:
-                input0, input1 = inputSurface(buttons, yer, ner)
+                input0, input1 = inputSurface(buttons)
                 if input0:
                     buttons.numInputs += 1
                     player.input[buttons.numInputs - 1] = 0
