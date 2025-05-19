@@ -9,22 +9,23 @@ class Button:
         rect (object): stores the rectangular coordinates of the image
         clicked (boolean): flag used to evaluate if the button has been pressed
     """
-    def __init__(self, x_pos, y_pos, buttonID):
+    def __init__(self, xPos, yPos, buttonID = None, buttonImage = None):
         """
         Button class constructor
 
         Params:
-            x_pos (int): x position of the button rect
-            y_pos (int): y position of the button rect
+            xPos (int): x position of the button rect
+            yPos (int): y position of the button rect
             image (file): image used for the graphics of the button
         """
         if buttonID == 0: 
             self.image = pygame.image.load('images/button_0.png')
         elif buttonID == 1:
             self.image = pygame.image.load('images/button_1.png')
-        
-        self.rect = self.image.get_rect()  
-        self.rect.topleft = (x_pos, y_pos)
+        elif buttonID == None:
+            self.image = buttonImage
+            
+        self.rect = pygame.Rect(xPos, yPos, self.image.get_width(), self.image.get_height())   # type: ignore
         self.clicked = False
 
     def draw(self, surface):
@@ -37,7 +38,7 @@ class Button:
         """
         surface.blit(self.image, (self.rect.x, self.rect.y))
     
-    def getAction(self):
+    def pressed(self):
         """
         Function that gets the current mouse position and evaluates if it
         is currently inside the button rect. clicked is only set to True

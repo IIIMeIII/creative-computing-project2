@@ -7,9 +7,10 @@ class LogicButton:
     Attributes:
         xPos (int): the x position of the logic button
         yPos (int): the y position of the logic button
-        buttonRect (object): stores the rectangular coordinates of the button
         maxInputs (int): maximum input a button can have
-        numInputs (int): number of current inputs 
+        numInputs (int): number of current inputs
+        inputComplete (bool): flag used to say the button has completed
+        its logic calculation
     """
     def __init__(self, xPos, yPos):
         """
@@ -23,6 +24,7 @@ class LogicButton:
         self.yPos = yPos
         self.maxInput = 2
         self.numInputs = 0
+        self.inputComplete = False
 
     def draw(self, surface):
         """
