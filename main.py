@@ -25,23 +25,31 @@ FRAMES = 60
 CLOCK = pygame.time.Clock()
 
 #---------- MENU IMAGES ----------#
-MENUIMAGE = pygame.image.load("images/menu_bg.png")
-HTPIMAGES = [pygame.image.load("images/HTP_menu_bg.png"), pygame.image.load("images/HTP2_menu_bg.png"), pygame.image.load("images/HTP3_menu_bg.png")]
-PAUSEIMAGE = pygame.image.load("images/pause_menu_bg.png")
-CONTROLSIMAGE = pygame.image.load("images/controls_menu_bg.png")
+MENUIMAGE = pygame.image.load("images/backgrounds/menu_bg.png")
+HTPIMAGES = [pygame.image.load("images/backgrounds/HTP_menu_bg.png"), 
+             pygame.image.load("images/backgrounds/HTP2_menu_bg.png"), 
+             pygame.image.load("images/backgrounds/HTP3_menu_bg.png")]
+PAUSEIMAGE = pygame.image.load("images/backgrounds/pause_menu_bg.png")
+CONTROLSIMAGE = pygame.image.load("images/backgrounds/controls_menu_bg.png")
+BLANKMENU = pygame.image.load("images/backgrounds/blank_menu_bg.png")
 
 #---------- MENU IMAGES ----------#
-playButton = Button(SCREENWIDTH / 2 - 100, SCREENHEIGHT / 2, None, pygame.image.load("images/play_button.png"))
-HTPButton = Button(SCREENWIDTH / 2 - 100, SCREENHEIGHT / 2 + 100, None, pygame.image.load("images/HTP_button.png"))
-nextButton = Button(SCREENWIDTH / 2 - 100, SCREENHEIGHT / 2 + 100, None, pygame.image.load("images/next_button.png"))
-backButton = Button(SCREENWIDTH / 2 - 100, SCREENHEIGHT / 2 + 100, None, pygame.image.load("images/next_button.png"))
-controlsButton = Button(SCREENWIDTH / 2 - 100, SCREENHEIGHT / 2 + 100, None, pygame.image.load("images/controls_button.png"))
+playButton = Button(SCREENWIDTH / 2 - 100, SCREENHEIGHT / 2, None, pygame.image.load("images/buttons/play_button.png"))
+HTPButton = Button(SCREENWIDTH / 2 - 100, SCREENHEIGHT / 2 + 100, None, pygame.image.load("images/buttons/HTP_button.png"))
+nextButton = Button(SCREENWIDTH - 200, SCREENHEIGHT - 60, None, pygame.image.load("images/buttons/next_button.png"))
+backButton = Button(0, SCREENHEIGHT - 60, None, pygame.image.load("images/buttons/back_button.png"))
+controlsButton = Button(SCREENWIDTH / 2 - 100, SCREENHEIGHT / 2 + 200, None, pygame.image.load("images/buttons/controls_button.png"))
+reloadButton = Button(SCREENWIDTH / 2 - 100, SCREENHEIGHT / 2 + 100, None, pygame.image.load("images/buttons/reload_button.png"))
+quitButton = Button(SCREENWIDTH / 2 - 100, SCREENHEIGHT / 2 + 200, None, pygame.image.load("images/buttons/quit_button.png"))
+scene1Button = Button(300, SCREENHEIGHT / 2 - 150, None, pygame.image.load("images/buttons/scene1_button.png"))
+scene2Button = Button(SCREENWIDTH - 600, SCREENHEIGHT / 2 - 150, None, pygame.image.load("images/buttons/scene2_button.png"))
 
 #---------- CELLULAR AUTOMATON ----------#
 cellularAutomaton = cag(BASEWIDTH, BASEHEIGHT, 60, 13)
 noiseMap = cellularAutomaton.genNoiseArray()
 cellularMap = cellularAutomaton.applyCellularAutomata(noiseMap)
 
+#---------- FUNCTIONS ----------#
 def drawTxt(text, textColour, font, xPos, yPos):
     txt = font.render(text, False, textColour)
     SCREEN.blit(txt, (xPos, yPos))
@@ -84,7 +92,11 @@ def isSafeSpawn(cellularArray, row, col):
                 if cellularArray[ny, nx] == 1:
                     return False
     return True
-     
+
+def displayButtons(buttonArray):
+    for buttons in buttonArray:
+        buttons.draw(SCREEN)  
+
 def playerStartPositions(cellularArray):
     validPositions = []
     for row in range(cellularArray.shape[0]): # y: rows
@@ -122,6 +134,7 @@ def main():
     button1 = Button(750, 350, 1)
 
     state = 0
+    HTPmenuIndex = 0
 
     while running:
         events = pygame.event.get()
@@ -132,40 +145,69 @@ def main():
         for event in events:
             if event.type == pygame.QUIT:
                 running = False
-
+        #---------- MAIN MENU ----------#
         if state == 0:
+            currentButtons = [playButton, HTPButton, controlsButton]
             SCREEN.blit(MENUIMAGE, (0, 0))
             
-            playButton.draw(SCREEN)
-            HTPButton.draw(SCREEN)
+            displayButtons(currentButtons)
 
             if HTPButton.pressed():
                 state = 1
-            elif playButton.pressed():
+            elif controlsButton.pressed():
                 state = 2
+            elif playButton.pressed():
+                state = 3
+        #---------- HOW TO PLAY MENU ----------#
         elif state == 1:
-            index = 0
-            SCREEN.blit(HTPIMAGES[index], (0, 0))
+            currentButtons = [backButton, nextButton]
+            SCREEN.blit(HTPIMAGES[HTPmenuIndex], (0, 0))
             if keys[pygame.K_ESCAPE]:
                 state = 0
-            # backButton = Button(0, 0, None, backButtonImmage)
-            # backButton.draw(SCREEN)
+                
+            displayButtons(currentButtons)
 
-            # if backButton.pressed():
-            #     state = 0
+            if backButton.pressed() and HTPmenuIndex != 0:
+                print("pressed back")
+                HTPmenuIndex -= 1
+                print("menu index", HTPmenuIndex)
+            elif nextButton.pressed() and HTPmenuIndex < len(HTPIMAGES) - 1:                                      
+                print("pressed next")
+                HTPmenuIndex += 1
+                print("length of array:", len(HTPIMAGES))
+                print("menu index", HTPmenuIndex)
+        #---------- CONTROLS MENU ----------#
         elif state == 2:
+            SCREEN.blit(CONTROLSIMAGE, (0, 0))
+            if keys[pygame.K_ESCAPE]:
+                HTPmenuIndex = 0
+                state = 0
+        #---------- SCENE PICKER MENU ----------#
+        elif state == 3:
+            currentButtons = [scene1Button, scene2Button]
+            SCREEN.blit(BLANKMENU, (0, 0))
+
+            if keys[pygame.K_ESCAPE]:
+                state = 0
+            displayButtons(currentButtons)
+
+            if scene1Button.pressed():
+                state = 4
+            elif scene2Button.pressed():
+                state = 5
+        #---------- MAIN GAME ----------#
+        elif state == 4:
 
             # fill screen with colour
             if keys[pygame.K_p]:
                 print("trying to pause")
-                state = 3
+                state = 4
 
             SCREEN.fill(BGCOLOUR)
             cellularAutomaton.drawGrid(SCREEN, cellularMap, TILESIZE)
             
             #draw buttons
-            for buttons in allButtons:
-                buttons.draw(SCREEN)
+            displayButtons(allButtons)
             # test class player
             player.draw(SCREEN)
             
@@ -190,13 +232,18 @@ def main():
                 if buttons.numInputs == buttons.maxInput:
                     buttons.calcOut(player.input[0], player.input[1])
                     buttons.numInputs = 0
-        elif state == 3:
+        #---------- PAUSE MENU ----------#
+        elif state == 5:
+            currentButtons = [reloadButton, quitButton]
             SCREEN.blit(PAUSEIMAGE, (0, 0))
             # backButton = Button(0, 0, None, backButtonImmage)
             # backButton.draw(SCREEN)
             if keys[pygame.K_ESCAPE]:
-                state = 2
-            # if backButton.pressed():
+                state = 3
+
+            displayButtons(currentButtons)
+            # if reloadButton.pressed():
+            #     have function that does all the cellular stuff and player + buttons positions
             #     state = 2    
             # elif quitButton.pressed():
             #     state = 0 

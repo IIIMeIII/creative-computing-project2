@@ -2,7 +2,7 @@ import pygame
 
 class Player:
     def __init__(self, xPos, yPos):
-        playerGraphics = pygame.image.load('images/player_sprite.png')
+        playerGraphics = pygame.image.load('images/sprites/player_sprite.png')
 
         self.image = playerGraphics
         self.xPos = xPos

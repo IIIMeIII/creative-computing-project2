@@ -4,7 +4,7 @@ from logicButton import LogicButton
 class NotButton(LogicButton):
     def __init__(self, xPos, yPos):
         super().__init__(xPos, yPos)
-        buttonGraphics =  pygame.image.load('images/not_button.png')
+        buttonGraphics =  pygame.image.load('images/buttons/not_button.png')
         self.image = buttonGraphics
         self.buttonRect = pygame.Rect(self.xPos, self.yPos, 
                                       buttonGraphics.get_width(), buttonGraphics.get_height())

@@ -4,7 +4,7 @@ from logicButton import LogicButton
 class NorButton(LogicButton):
     def __init__(self, x_pos, y_pos):
         super().__init__(x_pos, y_pos)
-        buttonGraphics =  pygame.image.load('images/nor_button.png')
+        buttonGraphics =  pygame.image.load('images/buttons/nor_button.png')
         self.image = buttonGraphics
         self.buttonRect = pygame.Rect(self.xPos, self.yPos, 
                                       buttonGraphics.get_width(), buttonGraphics.get_height())

@@ -19,9 +19,9 @@ class Button:
             image (file): image used for the graphics of the button
         """
         if buttonID == 0: 
-            self.image = pygame.image.load('images/button_0.png')
+            self.image = pygame.image.load('images/buttons/button_0.png')
         elif buttonID == 1:
-            self.image = pygame.image.load('images/button_1.png')
+            self.image = pygame.image.load('images/buttons/button_1.png')
         elif buttonID == None:
             self.image = buttonImage
             
