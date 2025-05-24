@@ -25,7 +25,9 @@ class LogicButton:
         self.maxInput = 2
         self.numInputs = 0
         self.inputComplete = False
-
+        self.calculated = False
+        self.dialogueOption = ""
+        
     def draw(self, surface):
         """
         Function that displays the button on the window at the passed in 
@@ -34,4 +36,4 @@ class LogicButton:
         Params:
             surface (window): initialised display window
         """
-        surface.blit(self.image, (self.buttonRect.x, self.buttonRect.y))
+        surface.blit(self.image, (self.buttonRect.x, self.buttonRect.y)) # type: ignore

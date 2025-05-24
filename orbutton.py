@@ -8,8 +8,6 @@ class OrButton(LogicButton):
         self.image = buttonGraphics
         self.buttonRect = pygame.Rect(self.xPos, self.yPos, 
                                       buttonGraphics.get_width(), buttonGraphics.get_height())
-        self.id = "or"
-
     def calcOut(self, input1, input2):
         output = 0
 
@@ -18,5 +16,6 @@ class OrButton(LogicButton):
 
         print("1: ", input1)
         print("2: ", input2)
+        self.calculated = True
 
         return output

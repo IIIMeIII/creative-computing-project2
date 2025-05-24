@@ -15,7 +15,6 @@ class AndButton(LogicButton):
         self.image = buttonGraphics
         self.buttonRect = pygame.Rect(self.xPos, self.yPos, 
                                       buttonGraphics.get_width(), buttonGraphics.get_height())
-        self.id = "and"
 
     def calcOut(self, input1, input2):
         output = 0
@@ -26,5 +25,6 @@ class AndButton(LogicButton):
         print("1: ", input1)
         print("2: ", input2)
         print("output: ", output)
+        self.calculated = True
 
         return output

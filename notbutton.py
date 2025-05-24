@@ -8,7 +8,6 @@ class NotButton(LogicButton):
         self.image = buttonGraphics
         self.buttonRect = pygame.Rect(self.xPos, self.yPos, 
                                       buttonGraphics.get_width(), buttonGraphics.get_height())
-        self.id = "not"
         self.maxInput = 1
 
     def calcOut(self, input1, input2 = None):
@@ -16,5 +15,6 @@ class NotButton(LogicButton):
 
         print("1: ", input1)
         print("output: ", output)
+        self.calculated = True
 
         return output
