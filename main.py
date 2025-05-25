@@ -20,7 +20,7 @@ SCREEN = pygame.display.set_mode((SCREENWIDTH, SCREENHEIGHT))
 
 FONT = pygame.font.Font(None, 32)
 BGCOLOUR = (255, 255, 255)
-pygame.display.set_caption("CCP2 test")
+pygame.display.set_caption("Make the Right(?) Choice")
 
 FRAMES = 60
 CLOCK = pygame.time.Clock()
@@ -46,9 +46,20 @@ scene1Button = Button(300, SCREENHEIGHT / 2 - 150, None, pygame.image.load("imag
 scene2Button = Button(SCREENWIDTH - 600, SCREENHEIGHT / 2 - 150, None, pygame.image.load("images/buttons/scene2_button.png"))
 
 #---------- IN GAME BUTTONS ----------#
-button0 = Button(SCREENWIDTH / 2 - 248, SCREENHEIGHT / 2 - 39, 0)
-button1 = Button(SCREENWIDTH / 2 + 12, SCREENHEIGHT / 2 - 39, 1)
-confirmButton = Button(SCREENWIDTH / 2 - 120, SCREENHEIGHT / 2, None, pygame.image.load("images/buttons/next_button.png"))
+button0 = Button(SCREENWIDTH / 2 - 248, SCREENHEIGHT / 2 + 10, 0)
+button1 = Button(SCREENWIDTH / 2 + 12, SCREENHEIGHT / 2 + 10, 1)
+confirmButton = Button(SCREENWIDTH / 2 - 120, SCREENHEIGHT / 2 + 70, None, pygame.image.load("images/buttons/next_button.png"))
+
+#---------- IN GAME BUTTONS ----------#
+scene1Options = ["o1be honest, I don't know where this is", 
+                "o2lie and pretend I've heard of this place", 
+                "o3acknowledge and change the topic"]
+    
+scene2Options = ["o4I need to get to a shop and tell someone I'm not safe", 
+                "o5I need to trick him into thinking I live somewhere else", 
+                "o6Make it obvious that I don't want to talk anymore, maybe he will go away",
+                "o7Maybe I could get to a friend's house", 
+                "o8I need to lose this guy quick! Can I get away from him fast enough?"]
 
 #---------- FUNCTIONS ----------#
 def drawTxt(text, textColour, font, xPos, yPos):
@@ -66,6 +77,10 @@ def inputSurface(logicButton, button0, button1):
             textColour = (0, 0, 0), font = FONT, 
             xPos = SCREENWIDTH/2 - 130,  yPos = SCREENHEIGHT/2 - 120)
     
+    drawTxt(text = "solve for " + str(logicButton.numToSolveFor), 
+            textColour = (0, 0, 0), font = FONT, 
+            xPos = SCREENWIDTH/2 - 90,  yPos = SCREENHEIGHT/2 - 70)
+
     button0.draw(SCREEN)
     button1.draw(SCREEN)
 
@@ -123,7 +138,23 @@ def findButtonPos(validSpots, numButtons):
     availableSpots = min(numButtons, len(validSpots))
     return random.sample(validSpots, availableSpots)
 
-# main loop     
+def initaliseLogicButtonArray(possiblePositions, sceneOptions, numSceneOptions):
+    allButtonTypes = [NotButton, NorButton, NandButton, AndButton, OrButton]
+    allButtonPositions = findButtonPos(possiblePositions, numSceneOptions)
+    tempButtonList = []
+
+    for col, row in allButtonPositions:  
+        buttonType = random.choice(allButtonTypes)
+        button = buttonType(col * TILESIZE, row * TILESIZE)
+        tempButtonList.append(button)
+
+    for i in range(numSceneOptions):
+        tempButtonList[i].dialogueOption = sceneOptions[i]
+        print(tempButtonList[i].dialogueOption)
+
+    return tempButtonList
+
+#---------- MAIN LOOP ----------#
 def main():
     #---------- CELLULAR AUTOMATON ----------#
     cellularAutomaton = cag(BASEWIDTH, BASEHEIGHT, 60, 15)
@@ -131,25 +162,12 @@ def main():
     cellularMap = cellularAutomaton.applyCellularAutomata(noiseMap)
 
     #---------- GAME SETUP ----------#
-    allButtonTypes = [NotButton, NorButton, NandButton, AndButton, OrButton]
-    allButtons = []
-
-    scene1Options = ["o1be honest, I don't know where this is", 
-                     "o2lie and pretend I've heard of this place", 
-                     "o3acknowledge and change the topic"]
-    
-    scene2Options = ["I need to get to a shop and tell someone I'm not safe", 
-                     "I need to trick him into thinking I live somewhere else", 
-                     "Make it obvious that I don't want to talk anymore, maybe he will go away",
-                     "Maybe I could get to a friend's house", 
-                     "I need to lose this guy quick! Can I get away from him fast enough?"]
-    
     allPlayerPositions = playerStartPositions(cellularMap)
     playerPos = random.choice(allPlayerPositions)
+    allButtons = []
 
     #---------- VARIABLES ----------#
     running = True
-    player = Player(playerPos[0] * TILESIZE, playerPos[1] * TILESIZE)
 
     state = 0
     HTPmenuIndex = 0
@@ -174,115 +192,182 @@ def main():
             displayButtons(currentButtons)
 
             if HTPButton.pressed():
-                state = 1
+                state = 1 # go to how to play screen
             elif controlsButton.pressed():
-                state = 2
+                state = 2 # go to controls screen
             elif playButton.pressed():
-                state = 3
+                state = 3 # go to scene picker screen
+        
         #---------- HOW TO PLAY MENU ----------#
         elif state == 1:
             currentButtons = [backButton, nextButton]
             SCREEN.blit(HTPIMAGES[HTPmenuIndex], (0, 0))
+            # go back to main menu
             if keys[pygame.K_ESCAPE]:
                 state = 0
                 
             displayButtons(currentButtons)
-
+            # cycle through images
             if backButton.pressed() and HTPmenuIndex != 0:
                 HTPmenuIndex -= 1
             elif nextButton.pressed() and HTPmenuIndex < len(HTPIMAGES) - 1:                                      
                 HTPmenuIndex += 1
+        
         #---------- CONTROLS MENU ----------#
         elif state == 2:
             SCREEN.blit(CONTROLSIMAGE, (0, 0))
+            drawTxt(text = "if you cannot leave a space",
+                    textColour = (255, 0, 0), font = FONT,
+                    xPos = SCREENWIDTH / 2 - 55, yPos = SCREENHEIGHT / 2 - 50)
+            drawTxt(text="or any button is unaccessible,",
+                    textColour = (255, 0, 0), font = FONT,
+                    xPos = SCREENWIDTH / 2 - 55, yPos = SCREENHEIGHT / 2 - 20)
+            drawTxt(text = "go to the pause menu and",
+                    textColour = (255, 0, 0), font = FONT,
+                    xPos = SCREENWIDTH / 2 - 55, yPos = SCREENHEIGHT / 2 + 10)
+            drawTxt(text="press the reload button",
+                    textColour = (255, 0, 0), font = FONT,
+                    xPos = SCREENWIDTH / 2 - 55, yPos = SCREENHEIGHT / 2 + 40)
+            # go back to main menu
             if keys[pygame.K_ESCAPE]:
                 HTPmenuIndex = 0
                 state = 0
+        
         #---------- SCENE PICKER MENU ----------#
         elif state == 3:
             currentButtons = [scene1Button, scene2Button]
             SCREEN.blit(BLANKMENU, (0, 0))
-
+            # go back to main menu
             if keys[pygame.K_ESCAPE]:
                 state = 0
             displayButtons(currentButtons)
 
+            # empty the button array if it is still populated
+            if allButtons:
+                print("still has buttons")
+                allButtons.clear()
+                
+            # set scenario file and number based on the button pressed
+            # number of dialogue options is set based on the 
+            # amount of options the scene has
+            # initialise dialogue reader with these values
+            # initialise the button array 
+            # start the scenario
             if scene1Button.pressed():
-                state = 4
                 scenarioFile = "scenario dialogue/scene1.dlg"
                 scenarioNum = 1
                 numDialogueOptions = len(scene1Options)
                 reader = DialogueReader(scenarioFile, scenarioNum)
+                allButtons = initaliseLogicButtonArray(allPlayerPositions, scene1Options, len(scene1Options))
+                player = Player(playerPos[0] * TILESIZE, playerPos[1] * TILESIZE, scenarioNum)
+                state = 4
+            if scene2Button.pressed():
+                scenarioFile = "scenario dialogue/scene2.dlg"
+                scenarioNum = 2
+                numDialogueOptions = len(scene2Options)
+                reader = DialogueReader(scenarioFile, scenarioNum)
+                allButtons = initaliseLogicButtonArray(allPlayerPositions, scene2Options, len(scene2Options))
+                player = Player(playerPos[0] * TILESIZE, playerPos[1] * TILESIZE, scenarioNum)
+                state = 4
 
-            # elif scene2Button.pressed():
-            #     state = 6
-            allButtonPositions = findButtonPos(allPlayerPositions, numDialogueOptions)
-
-            for col, row in allButtonPositions:  
-                buttonType = random.choice(allButtonTypes)
-                button = buttonType(col * TILESIZE, row * TILESIZE)
-                print(button.dialogueOption)
-                allButtons.append(button)
-
-            for i in range(numDialogueOptions):
-                    allButtons[i].dialogueOption = scene1Options[i]
-                    print(allButtons[i].dialogueOption)
         #---------- PRE MAIN GAME ----------#
         elif state == 4:
-            reader.updateLine(keys[pygame.K_SPACE])
-            # print("current text", reader.contentText)
             SCREEN.fill(BGCOLOUR)
-            reader.drawWindow(SCREEN, SCREENWIDTH, SCREENHEIGHT, FONT)
+            # draw reader window
+            reader.drawWindow(SCREEN, SCREENWIDTH, SCREENHEIGHT, FONT, scenarioNum)
+            # press space to skip through dialogue
+            reader.updateLine(keys[pygame.K_SPACE])
 
             if reader.endDialogue:
                 state = 5
+        
         #---------- MAIN GAME ----------#
         elif state == 5:
+            # pause game
             if keys[pygame.K_p]:
-                print("trying to pause")
                 state = 8
-
+            # draw cellular automaton grid
             cellularAutomaton.drawGrid(SCREEN, cellularMap, TILESIZE)
-        
-            #draw buttons
+            # draw buttons
             displayButtons(allButtons)
-            # test class player
+            # draw player
             player.draw(SCREEN)
-            
+            # enable player movement
             player.movement(SCREENWIDTH, SCREENHEIGHT, cellularAutomaton.tiles, cellularMap)
 
-            # collision test
-            for buttons in allButtons:
-                if not (player.playerRect.colliderect(buttons.buttonRect)):
-                    buttons.numInputs = 0
-                    
-                    continue
-                if buttons.numInputs != buttons.maxInput and not buttons.calculated:
-                    input0, input1 = inputSurface(buttons, button0, button1)
+            # collision with buttons
+            for button in allButtons:
+                if not (player.playerRect.colliderect(button.buttonRect)):
+                    button.numInputs = 0
+                    continue # skip button player is not colliding with
+                # only display input surface if button has not caluated an output
+                # from the player's inputs
+                if button.numInputs != button.maxInput and not button.calculated:
+                    input0, input1 = inputSurface(button, button0, button1)
+                    # increase the button's amount of current inputs
+                    # assign the input  at the correct index
                     if input0:
-                        buttons.numInputs += 1
-                        player.input[buttons.numInputs - 1] = 0 # type: ignore
+                        button.numInputs += 1
+                        player.input[button.numInputs - 1] = 0
                     elif input1:
-                        buttons.numInputs += 1
-                        player.input[buttons.numInputs - 1] = 1 # type: ignore
+                        button.numInputs += 1
+                        player.input[button.numInputs - 1] = 1
                 else:
-                    if displayDialogueOption(buttons):
-                        scenarioFile = buttons.dialogueOption[:2]
+                    # show the dialogue text attached to the button
+                    if displayDialogueOption(button) and button.outputResult == button.numToSolveFor:
+                        # re-initialise the reader with a new file and change the state
+                        scenarioFile = button.dialogueOption[:2] # take characters before 2nd index [0, 1]
                         reader = DialogueReader("scenario dialogue/" + scenarioFile + ".dlg", scenarioNum)
                         state = 6
-                        print("yay")
+                        
+                    # remove the button from the array if they did not solve for the correct output
+                    if button.outputResult != button.numToSolveFor:
+                        allButtons.remove(button)
 
-                if buttons.numInputs == buttons.maxInput:
-                    buttons.calcOut(player.input[0], player.input[1])
-                    buttons.numInputs = 0
+                # calculate an output once the buttons amount of inputs = its max inputs
+                # reset its number of inputs       
+                if button.numInputs == button.maxInput:
+                    button.calcOut(player.input[0], player.input[1])
+                    button.numInputs = 0
+            # game ends if the button array is empty
+            if not allButtons:
+                state = 7
+        
+        #---------- POST MAIN GAME ----------#
         elif state == 6:
-            reader.updateLine(keys[pygame.K_SPACE])
-            # print("current text", reader.contentText)
             SCREEN.fill(BGCOLOUR)
+            # draw reader window
             reader.drawWindow(SCREEN, SCREENWIDTH, SCREENHEIGHT, FONT)
+            # press space to skip through dialogue
+            reader.updateLine(keys[pygame.K_SPACE])
 
+            # once dialogue is over give the player the option to go back to
+            # the main menu
             if reader.endDialogue:
-                state = 0   
+                SCREEN.blit(PAUSEIMAGE, (0, 0))
+                quitButton.draw(SCREEN)
+                drawTxt(text = "You finished the scenario!", 
+                    textColour = (0, 0, 0), font = FONT, 
+                    xPos = SCREENWIDTH/2 - 170,  yPos = SCREENHEIGHT/2 - 120)
+                drawTxt(text = "Do you think you made the right choice?", 
+                    textColour = (0, 0, 0), font = FONT, 
+                    xPos = SCREENWIDTH/2 - 200,  yPos = SCREENHEIGHT/2 - 90)
+                
+                if quitButton.pressed():
+                    state = 0
+
+        #---------- GAME OVER ----------#
+        elif state == 7:
+            SCREEN.blit(PAUSEIMAGE, (0, 0))
+            quitButton.draw(SCREEN)
+            
+            drawTxt(text = "Uh oh! You couldn't think of anything to say :(", 
+                    textColour = (0, 0, 0), font = FONT, 
+                    xPos = SCREENWIDTH/2 - 200,  yPos = SCREENHEIGHT/2 - 120)
+
+            if quitButton.pressed():
+                state = 0
+        
         #---------- PAUSE MENU ----------#
         elif state == 8:
             currentButtons = [reloadButton, quitButton]
@@ -292,10 +377,12 @@ def main():
 
             displayButtons(currentButtons)
             if reloadButton.pressed():
-                # have function that does all the cellular stuff and player + buttons positions
-                state = 2    
+                noiseMap = cellularAutomaton.genNoiseArray()
+                cellularMap = cellularAutomaton.applyCellularAutomata(noiseMap)
+                state = 5    
             elif quitButton.pressed():
                 state = 0 
+        
         pygame.display.update()
         
     # break loop and exit program

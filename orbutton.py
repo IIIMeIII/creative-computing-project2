@@ -17,5 +17,4 @@ class OrButton(LogicButton):
         print("1: ", input1)
         print("2: ", input2)
         self.calculated = True
-
-        return output
+        self.outputResult = output

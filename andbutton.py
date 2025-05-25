@@ -26,5 +26,4 @@ class AndButton(LogicButton):
         print("2: ", input2)
         print("output: ", output)
         self.calculated = True
-
-        return output
+        self.outputResult = output

@@ -1,13 +1,18 @@
 import pygame
 
 class Player:
-    def __init__(self, xPos, yPos):
-        playerGraphics = pygame.image.load('images/sprites/player_sprite.png')
+    def __init__(self, xPos, yPos, scene):
+        playerGraphics = None
+
+        if scene == 1:
+            playerGraphics = pygame.image.load('images/sprites/scene1_player.png')
+        elif scene == 2:
+            playerGraphics = pygame.image.load('images/sprites/scene2_player.png')
 
         self.image = playerGraphics
         self.xPos = xPos
         self.yPos = yPos
-        self.playerRect = pygame.Rect(self.xPos, self.yPos, playerGraphics.get_width(), playerGraphics.get_height())
+        self.playerRect = pygame.Rect(self.xPos, self.yPos, self.image.get_width(), self.image.get_height())
         self.input = [None, None]
         self.speed = 5
 
@@ -38,7 +43,6 @@ class Player:
                     if newRect.colliderect(tileArray[row][col]):
                         return False  # Blocked by a wall
                     
-        print("newRect:", newRect, "| window bounds:", maxWidth, maxHeight)
         return True  # No wall collision
     
     def draw(self, screen):

@@ -9,32 +9,29 @@ class CellularAutomataGenerator:
     Applies a cellular automaton to a randomly generated noise grid.
     This will be used to procedurally generate levels
 
-    Params:
+    Attributes:
         arrayWidth (int): amount of columns
         arrayHeight (int): amount of rows
         density (int): initial percentage of walls
         iterations (int): how many times the noise grid will be fed 
                           through the cellular automaton
-        noiseGrid (ndarray): 2d array filled with 0s and 1s to be fed through
-                                      the cellular automaton
     """
     def __init__(self, arrayWidth, arrayHeight, density, iterations):
         """
         CellularAutomataGenerator class constructor
 
-        Params:
+        Parameters:
             arrayWidth (int): amount of columns
             arrayHeight (int): amount of rows
             density (int): initial percentage of walls
             iterations (int): how many times the noise grid will be fed 
-                                through the cellular automaton
+                              through the cellular automaton
         """
         self.arrayWidth = arrayWidth
         self.arrayHeight = arrayHeight
         self.density = density
         self.iterations = iterations
 
-        np.set_printoptions(threshold=sys.maxsize)
     def genNoiseArray(self):
         """
         populates a 2D array with 1s if entered density is less than 
@@ -51,18 +48,15 @@ class CellularAutomataGenerator:
                 randomNum = randint(0, 100)
                 if randomNum < self.density:
                     noiseGrid[row, col] = 1
-
-        # print("----------------------------- NOISE GRID -------------------------------")
-        # print(noiseGrid)
-        # print("------------------------------------------------------------------------")
-        # print("walls at start:", np.sum(noiseGrid))
-        # print("density:", self.density)
         return noiseGrid
     
     def applyCellularAutomata(self, inGrid):
         """
         applies cellular automata to the input noise grid for the entered
         number of times. higher iterations result in a smoother map
+
+        Parameters:
+            inGrid (ndarray): 2d array filled with 0s and 1s
 
         returns:
             ndarray: 2D grid with a cellular automaton applied to it
@@ -96,9 +90,6 @@ class CellularAutomataGenerator:
                     else:
                         tempGrid[row, col] = 0 # floor
             outputGrid = tempGrid
-        # print("----------------------------- CA GRID -------------------------------")
-        # print(outputGrid)
-        # print("---------------------------------------------------------------------")
         return outputGrid
     
     def drawGrid(self, surface, noiseGrid, tileSize):
@@ -106,8 +97,9 @@ class CellularAutomataGenerator:
         renders the entered cellular automata grid as rectangles in the
         correct positions
 
-        Args:
+        Parameters:
             surface (window): initialised display window
+            noiseGrid (ndarray): 2d array with a cellular automaton applied to it
             tileSize (int): width and height of tiles
         """
         self.tiles = []

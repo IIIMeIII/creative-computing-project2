@@ -16,5 +16,4 @@ class NotButton(LogicButton):
         print("1: ", input1)
         print("output: ", output)
         self.calculated = True
-
-        return output
+        self.outputResult = output
