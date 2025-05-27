@@ -12,7 +12,7 @@ class Player:
         self.image = playerGraphics
         self.xPos = xPos
         self.yPos = yPos
-        self.playerRect = pygame.Rect(self.xPos, self.yPos, self.image.get_width(), self.image.get_height())
+        self.playerRect = pygame.Rect(self.xPos, self.yPos, self.image.get_width(), self.image.get_height()) # type: ignore
         self.input = [None, None]
         self.speed = 5
 

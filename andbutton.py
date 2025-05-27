@@ -22,8 +22,5 @@ class AndButton(LogicButton):
         if input1 == 1 and input2 == 1:
             output = 1
 
-        print("1: ", input1)
-        print("2: ", input2)
-        print("output: ", output)
         self.calculated = True
         self.outputResult = output

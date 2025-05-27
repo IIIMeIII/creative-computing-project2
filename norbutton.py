@@ -15,8 +15,5 @@ class NorButton(LogicButton):
         if not (input1 or input2):
             output = 1
 
-        print("1: ", input1)
-        print("2: ", input2)
-        print("output: ", output)
         self.calculated = True
         self.outputResult = output

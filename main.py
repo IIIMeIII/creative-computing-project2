@@ -57,9 +57,9 @@ scene1Options = ["o1be honest, I don't know where this is",
     
 scene2Options = ["o4I need to get to a shop and tell someone I'm not safe", 
                 "o5I need to trick him into thinking I live somewhere else", 
-                "o6Make it obvious that I don't want to talk anymore, maybe he will go away",
+                "o6Make it obvious that I don't want to talk anymore",
                 "o7Maybe I could get to a friend's house", 
-                "o8I need to lose this guy quick! Can I get away from him fast enough?"]
+                "o8I need to lose this guy quick!"]
 
 #---------- FUNCTIONS ----------#
 def drawTxt(text, textColour, font, xPos, yPos):
@@ -150,7 +150,6 @@ def initaliseLogicButtonArray(possiblePositions, sceneOptions, numSceneOptions):
 
     for i in range(numSceneOptions):
         tempButtonList[i].dialogueOption = sceneOptions[i]
-        print(tempButtonList[i].dialogueOption)
 
     return tempButtonList
 
@@ -308,10 +307,10 @@ def main():
                     # assign the input  at the correct index
                     if input0:
                         button.numInputs += 1
-                        player.input[button.numInputs - 1] = 0
+                        player.input[button.numInputs - 1] = 0 # type: ignore
                     elif input1:
                         button.numInputs += 1
-                        player.input[button.numInputs - 1] = 1
+                        player.input[button.numInputs - 1] = 1 # type: ignore
                 else:
                     # show the dialogue text attached to the button
                     if displayDialogueOption(button) and button.outputResult == button.numToSolveFor:
@@ -337,7 +336,7 @@ def main():
         elif state == 6:
             SCREEN.fill(BGCOLOUR)
             # draw reader window
-            reader.drawWindow(SCREEN, SCREENWIDTH, SCREENHEIGHT, FONT)
+            reader.drawWindow(SCREEN, SCREENWIDTH, SCREENHEIGHT, FONT, scenarioNum)
             # press space to skip through dialogue
             reader.updateLine(keys[pygame.K_SPACE])
 
